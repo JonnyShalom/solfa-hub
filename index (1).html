@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Christian Hymns & Solfa Hub</title>
+<meta name="claude:search" content="Hymn and tonic solfa learning app by JONNY SHALOM. Sing and play public-domain hymns with tappable solfa, transpose keys, use a virtual piano, metronome, ear training and Solfa Academy lessons with quizzes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;700&display=swap">
+<style>
+/* layout: phone-first single column, sticky top bar, bottom tabs, gold solfa over lyric syllables */
+:root{--bg:#f6f7fb;--card:#fff;--fg:#10203f;--mut:#566283;--line:#d9deea;--navy:#0b1b3f;--gold:#d4a63a;--goldtx:#855f0b;--on:#fff;--d:'Fraunces',Georgia,serif;--b:'Figtree',system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#071127;--card:#0e1d3f;--fg:#eef1fa;--mut:#a3aecb;--line:#233762;--navy:#122a5c;--goldtx:#eac261;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#071127;--card:#0e1d3f;--fg:#eef1fa;--mut:#a3aecb;--line:#233762;--navy:#122a5c;--goldtx:#eac261;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--b)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--navy);color:var(--on);display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:3px solid var(--gold)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:12}
+header b{font:700 1.05rem var(--d)}header b span{color:var(--gold)}
+main{max-width:760px;margin:auto;padding-block:16px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--d);line-height:1.2;margin:.9em 0 .4em;text-wrap:balance}h1{font-size:1.75rem}h2{font-size:1.25rem}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:100%}
+button{cursor:pointer}button.g,button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#10203f;font-weight:700}
+header button{background:transparent;color:var(--on);border-color:#ffffff55}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.song{display:block;width:100%;text-align:left}.song small,.mut{color:var(--mut);display:block;font-size:.85rem}
+.hero{background:var(--navy);color:var(--on);border-radius:14px;padding:22px 18px;position:relative;overflow:hidden}
+.hero::after{content:"♪ ♫";position:absolute;right:-6px;top:-14px;font-size:5rem;color:var(--gold);opacity:.22}
+.hero h1{margin-top:0}.hero input{background:#fff;color:#10203f;width:100%}
+.phrase{display:flex;flex-wrap:wrap;gap:6px 4px;margin:0 0 16px}
+.n{border:0;background:transparent;padding:2px 5px;text-align:center;min-width:34px;line-height:1.3}
+.n b{display:block;color:var(--goldtx);font:700 1.05rem var(--d)}.n.on{background:var(--gold)}.n.on b,.n.on span{color:#10203f}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{border:0;background:none;font-size:.75rem;padding:6px}nav button i{display:block;font-style:normal;font-size:1.2rem}
+input[type=range]{padding:0;border:0;accent-color:var(--gold);flex:1;min-width:90px}
+progress{width:100%;accent-color:var(--gold)}
+.piano{overflow-x:auto;padding-bottom:8px}.keys{position:relative;display:flex;height:180px;width:max-content}
+.k{width:46px;height:180px;background:#fff;color:#10203f;border:1px solid #445;border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;touch-action:manipulation;font-weight:700}
+.bk{position:absolute;top:0;width:30px;height:108px;background:#10152a;color:#fff;border-radius:0 0 4px 4px;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font-size:.7rem;z-index:2}
+.k.on{background:var(--gold)}
+textarea{width:100%;min-height:110px}label{font-size:.85rem;color:var(--mut)}
+.pill{font-size:.75rem;border:1px solid var(--gold);color:var(--goldtx);border-radius:20px;padding:1px 9px;display:inline-block}
+</style>
+<header><b>♪ Hymns <span>&</span> Solfa Hub</b><button id="theme">Dark / light</button></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script>
+/* [title, html, demo, question, options (first is correct)] */
+const LESSONS=[
+['What is tonic solfa?','Tonic solfa names the notes of a tune: doh re mi fa so la ti. <b>Movable doh</b> means doh can sit on any key, so the pattern stays the same when the pitch changes.',"d r m f s l t d'",'In movable doh, what is doh?','The home note of the key|Always the note C|The highest note'],
+['The seven notes','Doh 1, re 2, mi 3, fa 4, so 5, la 6, ti 7, then doh again an octave higher, written d\'. A comma after a note means the octave below.',"d r m r d",'Which note is number 5?','so|fa|la'],
+['Major scale','Steps between notes: whole, whole, half, whole, whole, whole, half. The half steps are mi–fa and ti–doh.',"d r m f s l t d'",'Where are the half steps?','mi–fa and ti–doh|doh–re and so–la|re–mi and fa–so'],
+['Minor scale','The natural minor runs from la to la. The harmonic minor raises so to se.',"l, t, d r m f se l",'The natural minor starts on','la|doh|so'],
+['Intervals','An interval is the distance between two notes. Doh–mi is a third, doh–so a fifth, doh–d\' an octave.',"d m d s d d'",'Doh to so is a','fifth|third|octave'],
+['Time signatures','The top number counts the beats in a bar. 4/4 has four, 3/4 has three (a waltz), 2/4 has two.',"d d d r r r",'How many beats in a 3/4 bar?','3|4|2'],
+['Rhythm and note length','A beat is the steady pulse. In this app s:2 lasts two beats and s:.5 lasts half a beat.',"s:2 s s s:.5 s:.5 s:2",'How long is m:2?','Two beats|Half a beat|Two bars'],
+['Musical keys','The key tells you which pitch is doh. In key G, doh is G, so is D. Get doh in your ear before you sing.',"d m s d'",'In key F, doh is','F|C|G'],
+['Hand signs','Curwen signs: doh a closed fist; re a flat hand tilted upward; mi a level flat hand; fa thumb down; so an open palm facing you; la a relaxed hand hanging; ti index finger pointing up.',"d r m f s l t",'Which sign is a closed fist?','doh|so|ti'],
+['Sight singing','Find doh, check the time signature, clap the rhythm, then sing slowly. Sing the chord d m s first to settle the key.',"d m s m d",'What should you find first?','doh|The last word|The loudest note'],
+['Notes by ear','Each note has a feeling: ti pulls up to doh, fa leans down to mi, so sounds open. Practise in the Audio Practice Room.',"t d' f m",'Ti usually pulls toward','doh|fa|re'],
+['Singing hymns in solfa','Play the tune slowly, tap the hard notes, sing solfa until it is secure, then swap in the words.',"m m f s s f m r",'When do you add the words?','After the solfa is secure|Before hearing the tune|Never'],
+['Transposing','Keep the same solfa and move doh. Change the key on any song page to suit your voices.',"d r m",'When you transpose, the solfa','stays the same|changes completely|is removed'],
+['Sharps and flats','Raised notes: de, ri, fe, se. Lowered notes: ra, maw, law, taw. In the Studio type de, re (for ri), ma, fe, se, lo, ta.',"s fe s ta l",'Fe is','a raised fa|a lowered mi|a high doh']
+].map(([t,b,d,q,o])=>[t,b,d,q,o.split('|')]);
+/* notation: d r m f s l t; ' high octave; , low octave; :n beats; | pairs with lyric line */
+const SONGS=[
+{id:'amazing',t:'Amazing Grace',by:'John Newton, 1779. Tune: New Britain',lang:'English',cat:['Traditional','Worship','Revival'],key:'G',ts:'3/4',bpm:84,lv:'Intermediate',
+l:[["s,:1 d:2 m:.5 d:.5 m:2 r:1 d:2 l,:1 s,:2","A- ma- zing _ grace how sweet the sound"],["s,:1 d:2 m:.5 d:.5 m:2 r:1 s:5","That saved a _ wretch like me"],["m:1 s:1.5 m:.5 s:.5 m:.5 d:2 s,:1 l,:1.5 d:.5 d:.5 l,:.5 s,:2","I once _ was _ lost but now _ am _ found"],["s,:1 d:2 m:.5 d:.5 m:2 r:1 d:5","Was blind but _ now I see"]]},
+{id:'silent',t:'Silent Night',by:'Joseph Mohr; tr. J. F. Young. Music: F. Gruber, 1818',lang:'English',cat:['Christmas'],key:'Bb',ts:'3/4',bpm:96,lv:'Intermediate',
+l:[["s:1.5 l:.5 s:1 m:3","Si- _ lent night"],["s:1.5 l:.5 s:1 m:3","Ho- _ ly night"],["r':2 r':1 t:3","All is calm"],["d':2 d':1 s:3","All is bright"],["l:2 l:1 d':1.5 t:.5 l:1 s:1.5 l:.5 s:1 m:3","Round yon vir- _ gin mo- ther and child"],["l:2 l:1 d':1.5 t:.5 l:1 s:1.5 l:.5 s:1 m:3","Ho- ly in- fant so ten- der and mild"],["r':2 r':1 f':1.5 r':.5 t:1 d':3 m':3","Sleep in hea- ven- ly peace _"],["d':1.5 s:.5 m:1 s:1.5 f:.5 r:1 d:5","Sleep in hea- ven _ ly peace"]]},
+{id:'joyworld',t:'Joy to the World (first two phrases)',by:'Isaac Watts, 1719. Tune: Antioch',lang:'English',cat:['Christmas','Worship'],key:'D',ts:'2/4',bpm:88,lv:'Beginner',
+l:[["d':1 t:.75 l:.25 s:1.5 f:.5 m:1 r:1 d:1.5","Joy to the world, the Lord is come!"],["s:.5 l:1.5 l:.5 t:1.5 t:.5 d':2","Let earth re- ceive her King;"]]},
+{id:'ode',t:'Joyful, Joyful, We Adore Thee',by:'Henry van Dyke, 1907. Tune: Beethoven, Ode to Joy',lang:'English',cat:['Worship','Thanksgiving'],key:'D',ts:'4/4',bpm:108,lv:'Beginner',
+l:[["m m f s s f m r","Joy- ful, joy- ful, we a- dore Thee,"],["d d r m m:1.5 r:.5 r:2","God of glo- ry, Lord of love;"],["m m f s s f m r","Hearts un- fold like flowers be- fore Thee,"],["d d r m r:1.5 d:.5 d:2","O- pening to the sun a- bove."],["r r m d r m:.5 f:.5 m d","Melt the clouds of sin and _ sad- ness;"],["r m:.5 f:.5 m r d r s,:2","Drive the _ dark of doubt a- way;"],["m m f s s f m r","Giv- er of im- mor- tal glad- ness,"],["d d r m r:1.5 d:.5 d:2","Fill us with the light of day!"]]},
+{id:'doxology',t:'Doxology (Praise God from Whom All Blessings Flow)',by:'Thomas Ken, 1674. Tune: Old Hundredth',lang:'English',cat:['Thanksgiving','Worship','Anglican'],key:'G',ts:'4/4',bpm:80,lv:'Beginner',
+l:[["d:2 d t, l, s, d:2 r:2 m:2","Praise God from whom all bless- ings flow;"],["m:2 m m r d f:2 m:2 r:2","Praise Him, all crea- tures here be- low;"],["d:2 r m r d l,:2 t,:2 d:2","Praise Him a- bove, ye heaven- ly host;"],["s:2 m d r f:2 m:2 r:2 d:4","Praise Fa- ther, Son, and Ho- ly Ghost."]]},
+{id:'jesusloves',t:'Jesus Loves Me',by:'Anna B. Warner, 1859. Music: W. Bradbury, 1862',lang:'English',cat:['Baptist','Worship'],key:'C',ts:'4/4',bpm:96,lv:'Beginner',
+l:[["s m m r m s s:2","Je- sus loves me! this I know,"],["l l d' l l s s:2","For the Bi- ble tells me so;"],["s m m r m s s:2","Lit- tle ones to Him be- long;"],["l l s d m r d:2","They are weak, but He is strong."],["s:2 m s l d':2","Yes, Je- sus loves me!"],["s:2 m d m r:2","Yes, Je- sus loves me!"],["s:2 m s l d':2","Yes, Je- sus loves me!"],["l s d m r d:2","The Bi- ble tells me so."]]},
+{id:'saints',t:'When the Saints Go Marching In',by:'Traditional spiritual',lang:'English',cat:['Traditional','Revival','Pentecostal'],key:'F',ts:'4/4',bpm:120,lv:'Beginner',
+l:[["d m f s:4","Oh, when the saints"],["d m f s:4","Go march- ing in,"],["d m f s:2 m:2 d:2 m:2 r:4","Oh, when the saints go march- ing in,"],["m m r d:2 d m:2 s s s f:4","Lord, how I want to be in that num- ber,"],["m f s:2 m:2 d:2 r:2 d:4","When the saints go march- ing in."]]}
+];
+/* titles only: words and melody still to be verified */
+const PENDING=[['Darling Jesus','English'],['I Have Decided to Follow Jesus','English'],['Jesu You Are So Good','English'],['You Are Worthy to Be Praised','English'],['This Is the Day That the Lord Has Made','English'],['Oluwa E Seun','Yoruba'],['Kabiyesi O','Yoruba'],['Onibu Ore','Yoruba'],['Igagbo Mi Duro','Yoruba'],['Gbatagba Olorun','Yoruba']];
+PENDING.forEach(([t,lang],i)=>SONGS.push({id:'p'+i,t,lang,cat:['Nigerian chorus'],key:'',ts:'',bpm:96,lv:'',l:[],by:''}));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('hub_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('hub_'+k,JSON.stringify(v))}catch{}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let mine=store.get('mine',[]),fav=store.get('fav',[]),recent=store.get('recent',[]),done=store.get('done',{}),plays=store.get('plays',{}),lists=store.get('lists',{});
+const all=()=>[...SONGS.filter(s=>!mine.some(m=>m.id===s.id)),...mine.filter(m=>!m.hidden)];
+const KEYS=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const SEMI={d:0,de:1,ra:1,r:2,re:3,ma:3,m:4,f:5,fe:6,s:7,se:8,lo:8,l:9,ta:10,t:11};
+const NAME={d:'doh',de:'de',ra:'ra',r:'re',re:'ri',ma:'maw',m:'mi',f:'fa',fe:'fe',s:'so',se:'se',lo:'law',l:'la',ta:'taw',t:'ti'};
+function parse(str){return str.trim().split(/\s+/).filter(x=>x!=='|').map(x=>{const a=x.match(/^(de|ra|re|ma|fe|se|lo|ta|d|r|m|f|s|l|t|x)([',]*)(?::(\d*\.?\d+))?$/);if(!a)return null;const oct=[...a[2]].reduce((n,c)=>n+(c=="'"?1:-1),0);return{n:a[1],oct,dur:+(a[3]||1),semi:a[1]=='x'?null:SEMI[a[1]]+12*oct,label:a[1]=='x'?'–':NAME[a[1]]+a[2]}})}
+const midi=(key,semi)=>{let k=KEYS.indexOf(key);if(k>6)k-=12;return 60+k+semi};
+/* audio */
+let AC,master,vol=store.get('vol',.7);
+function ctx(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.connect(AC.destination);master.gain.value=vol}if(AC.state!=='running')AC.resume();return AC}
+function tone(m,when=0,len=.8,level=.5,bus){const a=ctx(),t=a.currentTime+when,g=a.createGain(),f=440*2**((m-69)/12);g.connect(bus||master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(level,t+.015);g.gain.exponentialRampToValueAtTime(level*.35,t+Math.max(.1,len*.7));g.gain.exponentialRampToValueAtTime(.001,t+len+.12);[[1,'triangle',1],[2,'sine',.25]].forEach(([h,type,v])=>{const o=a.createOscillator(),og=a.createGain();o.type=type;o.frequency.value=f*h;og.gain.value=v;o.connect(og);og.connect(g);o.start(t);o.stop(t+len+.15)})}
+const click=(when=0,hi,bus)=>tone(hi?96:89,when,.04,.3,bus);
+/* player */
+const P={notes:[],i:0,state:'stop',timer:null,bus:null,key:'C',bpm:90,speed:1,loop:false,met:false,drone:false,beat:0};
+function stop(keep){clearTimeout(P.timer);if(P.bus){P.bus.disconnect();P.bus=null}if(!keep){P.i=0;P.beat=0}P.state=keep?'pause':'stop';mark(-1);ui()}
+function play(){if(!P.notes.length)return;if(P.state==='play')return;const a=ctx();P.bus=a.createGain();P.bus.connect(master);P.state='play';step();ui()}
+function step(){if(P.i>=P.notes.length){if(P.loop){P.i=0;P.beat=0}else return stop()}
+const n=P.notes[P.i],spb=60/(P.bpm*P.speed),len=n.dur*spb;
+if(n.semi!==null)tone(midi(P.key,n.semi),0,len*.95,.5,P.bus);
+if(P.drone&&P.i%4===0){const span=P.notes.slice(P.i,P.i+4).reduce((s,x)=>s+x.dur,0)*spb;tone(midi(P.key,-12),0,span,.16,P.bus);tone(midi(P.key,-5),0,span,.1,P.bus)}
+if(P.met)for(let b=Math.ceil(P.beat);b<P.beat+n.dur;b++)click((b-P.beat)*spb,b%P.per===0,P.bus);
+mark(P.i);P.beat+=n.dur;P.i++;ui();P.timer=setTimeout(step,len*1000)}
+function mark(i){$$('.n').forEach(e=>e.classList.toggle('on',+e.dataset.i===i))}
+function ui(){const b=$('#pp');if(b)b.textContent=P.state==='play'?'❚❚ Pause':'▶ Play';const p=$('#prog');if(p){p.max=P.notes.length||1;p.value=P.i}}
+/* metronome on its own */
+let met=null;function metro(bpm){if(met){clearInterval(met);met=null;return false}let i=0;const f=()=>click(0,i++%4===0);f();met=setInterval(f,60000/bpm);return true}
+/* views */
+const V={},view={name:'home',arg:null};
+function go(name,arg){stop();if(met){clearInterval(met);met=null}view.name=name;view.arg=arg;draw();scrollTo(0,0)}
+function draw(){$('#m').innerHTML=V[view.name](view.arg);V[view.name].after?.(view.arg)}
+const item=s=>`<button class="card song" data-go="song" data-arg="${esc(s.id)}"><b>${esc(s.t)}</b><small>${s.l.length?`${esc(s.lang)} · Key ${esc(s.key)} · ${esc(s.lv)}`:`${esc(s.lang)} · waiting for verified words and solfa`}</small></button>`;
+const ready=()=>all().filter(s=>s.l.length);
+const daily=(div=1)=>{const d=new Date(),r=ready();if(d.getMonth()==11&&d.getDate()>=20&&d.getDate()<=26&&div==1)return r.find(s=>s.id==='silent')||r[0];return r[Math.floor(Date.now()/864e5/div)%r.length]};
+V.home=()=>`<div class="hero"><h1>Christian Hymns & Solfa Hub</h1><p>Learn the Songs. Understand the Notes. Sing with Confidence.</p><input id="hs" placeholder="Search a title, first line or solfa" aria-label="Search songs"><div class="row"><button class="g" data-go="academy">Start learning</button><button class="g" data-go="library">Explore hymn library</button></div></div>
+<h2>Today's hymn</h2>${item(daily())}<h2>Hymn of the week</h2>${item(daily(7))}
+<h2>Featured hymns</h2>${ready().slice(0,3).map(item).join('')}
+<h2>Nigerian choruses</h2>${all().filter(s=>s.cat.includes('Nigerian chorus')).slice(0,3).map(item).join('')}
+<h2>Recently added</h2>${[...all()].reverse().filter(s=>s.l.length).slice(0,3).map(item).join('')}
+<h2>Solfa Academy</h2><div class="card">${LESSONS.length} short lessons, quizzes and listening tests.<div class="row"><button data-go="academy">Open the Academy</button><button data-go="practice">Audio Practice Room</button></div></div>
+<p class="mut">Founder: JONNY SHALOM</p>`;
+V.home.after=()=>$('#hs').onchange=e=>go('library',{q:e.target.value});
+const F={q:'',lang:'',cat:'',key:'',lv:''};
+V.library=arg=>{if(arg)Object.assign(F,{q:'',lang:'',cat:'',key:'',lv:''},arg);const sel=(k,label,o)=>`<select data-f="${k}" aria-label="${label}"><option value="">${label}</option>${o.map(x=>`<option ${F[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`;
+const cats=[...new Set(['Traditional','Nigerian chorus','Original','Christmas','Easter','Communion','Thanksgiving','Worship','Revival','Methodist','Baptist','Anglican','Pentecostal','Catholic',...all().flatMap(s=>s.cat)])];
+return `<h1>Hymn Library</h1><input id="q" style="width:100%" placeholder="Title, lyrics or solfa (e.g. m m f s)" value="${esc(F.q)}" aria-label="Search"><div class="row">${sel('lang','Language',['English','Yoruba'])}${sel('cat','Category',cats)}${sel('key','Key',KEYS)}${sel('lv','Level',['Beginner','Intermediate','Advanced'])}</div><div id="res"></div>`};
+function results(){const clean=x=>x.toLowerCase().replace(/[-_,.!;:'"0-9|]/g,'').replace(/\s+/g,' ').trim(),q=clean(F.q);
+const r=all().filter(s=>(!F.lang||s.lang===F.lang)&&(!F.cat||s.cat.includes(F.cat))&&(!F.key||s.key===F.key)&&(!F.lv||s.lv===F.lv)&&(!q||clean(s.t).includes(q)||clean(s.l.map(x=>x[1].replace(/- /g,'')).join(' ')).includes(q)||clean(s.l.map(x=>x[0]).join(' ')).includes(q)));
+$('#res').innerHTML=`<p class="mut">${r.length} song${r.length===1?'':'s'}</p>`+(r.map(item).join('')||'<div class="card">No match yet. Add songs in the Studio.</div>')}
+V.library.after=()=>{results();$('#q').oninput=e=>{F.q=e.target.value;results()};$$('[data-f]').forEach(e=>e.onchange=()=>{F[e.dataset.f]=e.value;results()})};
+let mode=store.get('mode','both');
+function phrases(s){let i=0;return s.l.map(([nt,ly])=>{const n=parse(nt),w=ly.split(/\s+/);if(mode==='lyrics')return `<p>${esc(ly.replace(/- _ /g,'').replace(/- /g,'').replace(/ _/g,''))}</p>`;return `<div class="phrase">${n.map((x,j)=>`<button class="n" data-i="${i++}" data-semi="${x.semi}"><b>${esc(x.label)}</b>${mode==='both'?`<span>${esc(w[j]==='_'?'—':w[j]||'')}</span>`:''}</button>`).join('')}</div>`}).join('')}
+V.song=id=>{const s=all().find(x=>x.id===id);if(!s)return '<p>Song not found.</p>';
+if(!s.l.length)return `<h1>${esc(s.t)}</h1><span class="pill">Pending review</span><div class="card">No words or solfa yet. They need to come from someone who knows the song or from a licensed source.<div class="row"><button class="g" data-go="studio" data-arg="${esc(s.id)}">Add it in the Studio</button></div></div>`;
+return `<h1>${esc(s.t)}</h1><p class="mut">${esc(s.by)}<br>${esc(s.ts)} · ${esc(s.lang)} · ${esc(s.cat.join(', '))}</p><span class="pill">Notation pending review</span>
+<div class="card"><div class="row"><button class="g" id="pp">▶ Play</button><button id="st">■ Stop</button><button id="rp">↺ Replay</button><button id="lp" aria-pressed="${P.loop}">Loop</button></div><progress id="prog" value="0"></progress>
+<div class="row"><label for="key">Key</label><select id="key">${KEYS.map(k=>`<option ${k===P.key?'selected':''}>${k}</option>`).join('')}</select><label for="sp">Speed</label><select id="sp">${[[.5,'Slow practice'],[.75,'75%'],[1,'Normal'],[1.25,'125%']].map(([v,t])=>`<option value="${v}" ${v==P.speed?'selected':''}>${t}</option>`).join('')}</select></div>
+<div class="row"><label for="bpm">Tempo <span id="bv">${P.bpm}</span></label><input type="range" id="bpm" min="50" max="180" value="${P.bpm}"></div><div class="row"><label for="vol">Volume</label><input type="range" id="vol" min="0" max="1" step=".05" value="${vol}"></div>
+<div class="row"><button id="mt" aria-pressed="${P.met}">Metronome</button><button id="dr" aria-pressed="${P.drone}">Doh accompaniment</button></div></div>
+<div class="row">${[['lyrics','Lyrics'],['solfa','Solfa'],['both','Lyrics + solfa']].map(([v,t])=>`<button data-mode="${v}" aria-pressed="${mode===v}">${t}</button>`).join('')}</div>
+<p class="mut">Tap any note to hear it. ' is a higher octave, , is a lower one.</p>${phrases(s)}
+<div class="row"><button id="fv">${fav.includes(s.id)?'★ Favourite':'☆ Add favourite'}</button><button id="pl">+ Choir playlist</button><button id="cp">Copy practice sheet</button><button data-go="studio" data-arg="${esc(s.id)}">Correct notation</button></div><div id="out"></div>`};
+function copy(text){const fb=()=>{$('#out').innerHTML=`<textarea readonly>${esc(text)}</textarea><p class="mut">Press and hold the box to copy.</p>`;$('#out textarea').select()};navigator.clipboard?navigator.clipboard.writeText(text).then(()=>$('#out').textContent='Copied. Paste it into WhatsApp or a document.',fb):fb()}
+V.song.after=id=>{const s=all().find(x=>x.id===id);if(!s||!s.l.length)return;
+recent=[id,...recent.filter(x=>x!==id)].slice(0,8);store.set('recent',recent);
+P.notes=s.l.flatMap(x=>parse(x[0]));P.per=parseInt(s.ts)||4;
+$('#pp').onclick=()=>{if(P.state==='play')stop(true);else{if(P.state==='stop'){plays[id]=(plays[id]||0)+1;store.set('plays',plays)}play()}};
+$('#st').onclick=()=>stop();$('#rp').onclick=()=>{stop();play()};
+const tog=(b,k)=>$(b).onclick=e=>{P[k]=!P[k];e.target.setAttribute('aria-pressed',P[k])};tog('#lp','loop');tog('#mt','met');tog('#dr','drone');
+$('#key').onchange=e=>P.key=e.target.value;$('#sp').onchange=e=>P.speed=+e.target.value;$('#bpm').oninput=e=>{P.bpm=+e.target.value;$('#bv').textContent=P.bpm};
+$('#vol').oninput=e=>{vol=+e.target.value;store.set('vol',vol);if(master)master.gain.value=vol};
+$$('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;store.set('mode',mode);stop();draw()});
+$$('.n').forEach(b=>b.onclick=()=>{if(b.dataset.semi!=='null')tone(midi(P.key,+b.dataset.semi))});
+$('#fv').onclick=e=>{fav=fav.includes(id)?fav.filter(x=>x!==id):[...fav,id];store.set('fav',fav);e.target.textContent=fav.includes(id)?'★ Favourite':'☆ Add favourite'};
+$('#pl').onclick=()=>{$('#out').innerHTML=`<div class="row"><input id="pn" placeholder="Playlist name" value="${esc(Object.keys(lists)[0]||'Sunday choir')}"><button class="g" id="pa">Add</button></div>`;$('#pa').onclick=()=>{const n=$('#pn').value.trim()||'Sunday choir';lists[n]=[...new Set([...(Object.hasOwn(lists,n)?lists[n]:[]),id])];store.set('lists',lists);$('#out').textContent='Added to '+n+'.'}};
+$('#cp').onclick=()=>copy(`${s.t}\nKey: ${P.key}  Time: ${s.ts}\n\n`+s.l.map(([n,l])=>parse(n).map(x=>x.label).join(' ')+'\n'+l.replace(/- _ /g,'').replace(/- /g,'').replace(/ _/g,'')).join('\n\n')+'\n\nChristian Hymns & Solfa Hub · JONNY SHALOM')};
+const go_song=(id)=>{const s=all().find(x=>x.id===id);if(s){P.key=s.key||'C';P.bpm=s.bpm||90}go('song',id)};
+/* piano */
+V.piano=()=>`<h1>Virtual Piano</h1><div class="row"><label for="pk">Doh is</label><select id="pk">${KEYS.map(k=>`<option ${k===P.key?'selected':''}>${k}</option>`).join('')}</select><span class="mut">Swipe sideways for higher notes.</span></div><div class="piano"><div class="keys" id="keys"></div></div>`;
+V.piano.after=()=>{const build=()=>{const box=$('#keys'),k=KEYS.indexOf(P.key);let w=0,h='';for(let m=55;m<=84;m++){const pc=m%12,black=[1,3,6,8,10].includes(pc),rel=(pc-k+12)%12,lab=['doh','','re','','mi','fa','','so','','la','','ti'][rel];
+h+=black?`<button class="bk" style="left:${w*46-15}px" data-m="${m}">${lab}</button>`:`<button class="k" data-m="${m}">${lab}</button>`;if(!black)w++}box.innerHTML=h;box.querySelectorAll('button').forEach(b=>b.onpointerdown=()=>{tone(+b.dataset.m);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),200)});box.querySelectorAll('button').forEach(b=>b.onclick=e=>{if(e.detail===0)tone(+b.dataset.m)})};build();$('#pk').onchange=e=>{P.key=e.target.value;build()}};
+/* practice room: ear training */
+let ear=null,score=[0,0];
+V.practice=()=>`<h1>Audio Practice Room</h1><div class="card"><h2>Listening test</h2><p>You will hear doh, then a mystery note. Which note is it?</p><div class="row"><button class="g" id="new">▶ New note</button><button id="again">Hear again</button></div><div class="row">${['d','r','m','f','s','l','t',"d'"].map(n=>`<button data-g="${n}">${parse(n)[0].label}</button>`).join('')}</div><p id="fb">Score ${score[0]}/${score[1]}</p></div>
+<div class="card"><h2>Scales</h2><div class="row"><button data-sc="d r m f s l t d':2">Major scale</button><button data-sc="l, t, d r m f s l:2">Natural minor</button><button data-sc="d m s d' s m d:2">Doh chord</button></div></div>
+<div class="card"><h2>Metronome</h2><div class="row"><input type="range" id="mb" min="40" max="200" value="90" aria-label="Metronome speed"><span id="mv">90 bpm</span><button id="mg">Start / stop</button></div></div>`;
+V.practice.after=()=>{const q=()=>{tone(60,0,.7);tone(60+ear.semi,.9,1)};
+$('#new').onclick=()=>{const c=parse("d r m f s l t d'");ear=c[Math.random()*8|0];ear.tried=false;q();$('#fb').textContent='Listen…'};
+$('#again').onclick=()=>ear?q():$('#fb').textContent='Tap New note first.';
+$$('[data-g]').forEach(b=>b.onclick=()=>{const g=parse(b.dataset.g)[0];if(!ear){tone(60+g.semi);return}const ok=g.semi===ear.semi;if(!ear.tried){score[1]++;if(ok)score[0]++;ear.tried=true;if(score[1]>=5&&score[0]/score[1]>=.8){done.ear=true;store.set('done',done)}}$('#fb').textContent=(ok?'Correct, it was '+ear.label:'Not that one. Try again')+`. Score ${score[0]}/${score[1]}`});
+$$('[data-sc]').forEach(b=>b.onclick=()=>{let t=0;parse(b.dataset.sc).forEach(n=>{tone(60+n.semi,t,n.dur*.5);t+=n.dur*.5})});
+$('#mb').oninput=e=>{$('#mv').textContent=e.target.value+' bpm';if(met){metro();metro(+e.target.value)}};$('#mg').onclick=()=>metro(+$('#mb').value)};
+/* academy */
+V.academy=()=>{const n=LESSONS.filter((_,i)=>done[i]).length,next=LESSONS.findIndex((_,i)=>!done[i]);return `<h1>Solfa Academy</h1><p class="mut">${n} of ${LESSONS.length} lessons passed</p><progress value="${n}" max="${LESSONS.length}"></progress>${next>=0?`<button class="g" data-go="lesson" data-arg="${next}">Continue lesson ${next+1}</button>`:''}${LESSONS.map((l,i)=>`<button class="card song" data-go="lesson" data-arg="${i}"><b>${i+1}. ${l[0]}</b><small>${done[i]?'✓ Passed':i<7?'Beginner':'Going further'}</small></button>`).join('')}`};
+V.lesson=i=>{i=+i;const[t,body,demo,q,opts]=LESSONS[i];const order=[...opts.keys()].sort((a,b)=>((a*7+i*3)%5)-((b*7+i*3)%5));return `<button data-go="academy">← All lessons</button><h1>${i+1}. ${t}</h1><div class="card">${body}</div>${demo?`<button class="g" id="demo">▶ Hear the example: ${parse(demo).map(x=>x.label).join(' ')}</button>`:''}<h2>Quick check</h2><p>${q}</p>${order.map(o=>`<button class="card song" data-o="${o}">${opts[o]}</button>`).join('')}<p id="fb" role="status"></p>`};
+V.lesson.after=i=>{i=+i;const d=LESSONS[i][2];if(d)$('#demo').onclick=()=>{let t=0;parse(d).forEach(n=>{tone(60+n.semi,t,n.dur*.5);t+=n.dur*.5})};$$('[data-o]').forEach(b=>b.onclick=()=>{if(b.dataset.o==='0'){done[i]=true;store.set('done',done);$('#fb').textContent='Correct. Lesson passed.'}else $('#fb').textContent='Not yet. Read the lesson again and retry.'})};
+/* daily, favourites, dashboard */
+V.daily=()=>`<h1>Daily Hymn</h1><p class="mut">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p>${item(daily())}`;
+const byIds=ids=>ids.map(i=>all().find(s=>s.id===i)).filter(Boolean).map(item).join('');
+V.favs=()=>`<h1>Favourites</h1>${byIds(fav)||'<div class="card">Tap ☆ on any song to keep it here.</div>'}`;
+V.dash=()=>`<h1>My Dashboard</h1><p class="mut">Saved on this phone only. Sign-in comes with the online database.</p><div class="card">${LESSONS.filter((_,i)=>done[i]).length}/${LESSONS.length} lessons · ${fav.length} favourites · listening test ${done.ear?'passed':'not yet passed'}</div>
+<h2>Recently played</h2>${byIds(recent)||'<p>Nothing yet.</p>'}<h2>Most played on this phone</h2>${byIds(Object.keys(plays).sort((a,b)=>plays[b]-plays[a]).slice(0,5))||'<p>Nothing yet.</p>'}
+<h2>Choir playlists</h2>${Object.entries(lists).map(([n,ids],i)=>`<div class="card"><b>${esc(n)}</b>${byIds(ids)}<button data-del="${i}">Delete playlist</button></div>`).join('')||'<p>Add songs from any song page.</p>'}`;
+V.dash.after=()=>$$('[data-del]').forEach(b=>b.onclick=()=>{delete lists[Object.keys(lists)[b.dataset.del]];store.set('lists',lists);draw()});
+V.about=()=>`<h1>About Us</h1><div class="card"><p>Christian Hymns & Solfa Hub helps believers, choirs and instrumentalists learn hymns and gospel choruses through tonic solfa.</p><p><b>Founder: JONNY SHALOM</b><br>Okeho, Oyo State, Nigeria</p></div><p class="mut">The hymn texts and tunes included here are old, public-domain works. All notation is marked pending review until a musician has checked it.</p>`;
+V.contact=()=>`<h1>Contact Us</h1><div class="card"><p>Send a correction, a song request or a submission. Write it here, copy it, and send it to JONNY SHALOM on WhatsApp.</p><textarea id="msg" aria-label="Your message"></textarea><div class="row"><button class="g" id="cm">Copy message</button></div><div id="out"></div></div>`;
+V.contact.after=()=>$('#cm').onclick=()=>copy('To Christian Hymns & Solfa Hub:\n'+$('#msg').value);
+/* studio */
+const toLines=s=>s.l.map(([n,l])=>n+' = '+l).join('\n');
+function makeSong(o){const t=String(o.title||o.t||'').trim();if(!t)throw'A song needs a title.';
+const lines=String(o.solfa||'').split(/\n|\//).map(x=>x.trim()).filter(Boolean).map((x,i)=>{const[n,l='']=x.split('=').map(y=>y.trim());const p=parse(n);if(!n||p.some(y=>!y))throw`${t}, line ${i+1}: check the solfa.`;const w=l?l.split(/\s+/):p.map(()=>'_');if(w.length!==p.length)throw`${t}, line ${i+1}: ${p.length} notes but ${w.length} syllables.`;return[n,w.join(' ')]});
+return{id:o.id||'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,lang:o.language==='Yoruba'?'Yoruba':'English',cat:String(o.category||'Original').split(';').map(x=>x.trim()).filter(Boolean),key:KEYS.includes(o.key)?o.key:'C',ts:String(o.time||'4/4'),bpm:Math.min(180,Math.max(50,+o.tempo||96)),lv:o.level||'Beginner',by:String(o.credit||''),l:lines}}
+const save=list=>{list.forEach(s=>mine=[...mine.filter(m=>m.id!==s.id),s]);store.set('mine',mine)};
+function csv(text){const rows=[[]];let c='',q=false;for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch=='"'){if(text[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){rows.at(-1).push(c);c=''}else if(ch=='\n'){rows.at(-1).push(c.replace(/\r$/,''));c='';rows.push([])}else c+=ch}rows.at(-1).push(c);const h=rows.shift().map(x=>x.trim().toLowerCase());return rows.filter(r=>r.join('').trim()).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]??''])))}
+V.studio=id=>{const s=all().find(x=>x.id===id)||{};const f=(i,l,v)=>`<div><label for="${i}">${l}</label><br><input id="${i}" value="${esc(v)}" style="width:100%"></div>`,o=(i,l,a,v)=>`<label for="${i}">${l}</label><select id="${i}">${a.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('')}</select>`;
+return `<h1>Song Studio</h1><p class="mut">Add or correct songs. Changes stay on this phone until exported.</p><div class="card">${f('et','Title',s.t||'')}${f('ec','Categories (separate with ;)',s.cat?.join('; ')||'Original')}${f('eb','Writer or source',s.by||'')}<div class="row">${o('el','Language',['English','Yoruba'],s.lang)}${o('ek','Key',KEYS,s.key||'C')}${o('es','Time',['4/4','3/4','2/4','6/8'],s.ts)}${o('ev','Level',['Beginner','Intermediate','Advanced'],s.lv)}</div>${f('em','Tempo',s.bpm||96)}
+<p><label for="ex">One line per phrase: solfa = syllables. Example: d r m = Je- su mi</label></p><textarea id="ex">${esc(s.l?toLines(s):'')}</textarea>
+<p class="mut">Tap to type a note (you'll hear it):</p><div class="row">${["s,","l,","t,","d","r","m","f","s","l","t","d'"].map(n=>`<button data-pad="${n}">${n}</button>`).join('')}<button data-pad=":2">long</button><button data-pad=":.5">short</button><button data-pad="nl">new line</button><button data-pad="del">⌫</button></div>
+<div class="row"><button id="prev">▶ Play draft</button><button class="g" id="sv">Save song</button>${s.id?'<button id="rm">Unpublish</button>':''}</div><p id="fb" role="status"></p></div>
+<div class="card"><h2>Bulk import</h2><p class="mut">Paste JSON (a list) or CSV with columns title, language, category, key, time, tempo, level, credit, solfa. Separate phrases in solfa with /.</p><input type="file" id="file" accept=".json,.csv,text/*" aria-label="Choose a CSV or JSON file"><textarea id="bulk" aria-label="Import data"></textarea><div class="row"><button class="g" id="imp">Import</button><button id="exp">Copy backup of my songs</button></div><div id="out"></div></div>`};
+V.studio.after=id=>{const old=all().find(x=>x.id===id),ex=$('#ex'),say=t=>$('#fb').textContent=t;
+const read=()=>makeSong({id:old?.id,title:$('#et').value,category:$('#ec').value,credit:$('#eb').value,language:$('#el').value,key:$('#ek').value,time:$('#es').value,level:$('#ev').value,tempo:$('#em').value,solfa:ex.value});
+$$('[data-pad]').forEach(b=>b.onclick=()=>{const p=b.dataset.pad;let v=ex.value;if(p==='del')v=v.replace(/\s*\S+\s*$/,'');else if(p==='nl')v+='\n';else if(p[0]===':')v=v.trimEnd().replace(/:[\d.]+$/,'')+p;else{v+=(v&&!/\n$/.test(v)?' ':'')+p;tone(midi($('#ek').value,parse(p)[0].semi),0,.5)}ex.value=v});
+$('#prev').onclick=()=>{try{const s=read();stop();P.notes=s.l.flatMap(x=>parse(x[0]));P.key=s.key;P.bpm=s.bpm;P.per=parseInt(s.ts);P.loop=false;play()}catch(e){say(e)}};
+$('#sv').onclick=()=>{try{const s=read();save([s]);P.key=s.key;P.bpm=s.bpm;go('song',s.id)}catch(e){say(e)}};
+if($('#rm'))$('#rm').onclick=()=>{save([{...old,hidden:true}]);go('library')};
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#bulk').value=t)};
+$('#imp').onclick=()=>{try{const t=$('#bulk').value.trim();if(!t)throw'Paste or choose a file first.';const rows=t[0]==='['?JSON.parse(t):csv(t);const list=rows.map(r=>{if(Array.isArray(r.l))r={...r,title:r.t,solfa:r.l.map(x=>x[0]+' = '+x[1]).join('\n'),language:r.lang,category:r.cat?.join(';'),time:r.ts,tempo:r.bpm,level:r.lv,credit:r.by};return makeSong(r)});save(list);$('#out').textContent=`Imported ${list.length} songs.`}catch(e){$('#out').textContent='Import stopped, nothing saved. '+(e.message||e)}};
+$('#exp').onclick=()=>copy(JSON.stringify(mine.filter(m=>!m.hidden)))};
+V.more=()=>`<h1>All pages</h1>${[['Home','home'],['Hymn Library','library'],['Nigerian Gospel Choruses','library','{"cat":"Nigerian chorus"}'],['Yoruba Hymns','library','{"lang":"Yoruba"}'],['English Hymns','library','{"lang":"English"}'],['Tonic Solfa Academy','academy'],['Audio Practice Room','practice'],['Virtual Piano','piano'],['Daily Hymn','daily'],['Favourites','favs'],['User Dashboard','dash'],['Song Studio (admin)','studio'],['About Us','about'],['Contact Us','contact']].map(([t,v,a])=>`<button class="card song" data-go="${v}" ${a?`data-arg='${a}'`:''}>${t}</button>`).join('')}`;
+$('#nav').innerHTML=[['⌂','Home','home'],['♫','Library','library'],['🎓','Academy','academy'],['🎹','Piano','piano'],['☰','More','more']].map(([i,t,v])=>`<button data-go="${v}"><i>${i}</i>${t}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;let a=b.dataset.arg;if(a?.[0]==='{')a=JSON.parse(a);if(b.dataset.go==='song')go_song(a);else{if(b.dataset.go==='library'&&!a)a={};go(b.dataset.go,a)}});
+$('#theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dark?'light':'dark';store.set('theme',r.dataset.theme)};
+if(store.get('theme'))document.documentElement.dataset.theme=store.get('theme');
+draw();
+</script>
+</html>
